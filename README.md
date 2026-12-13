@@ -1,6 +1,6 @@
 # Am I Nima — fan translations
 
-English · [Русский](README.ru.md)
+English · [Русский](README.ru.md) · [ไทย](README.th.md)
 
 A mod that adds Russian, French, German, Spanish, Brazilian Portuguese, Japanese, Simplified Chinese, Korean and Thai to [Am I Nima](https://store.steampowered.com/app/3224600/). It's a BepInEx 5 plugin called NimaTranslation.
 

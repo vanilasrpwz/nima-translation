@@ -1,6 +1,6 @@
 # Am I Nima — фанатские переводы
 
-[English](README.md) · Русский
+[English](README.md) · Русский · [ไทย](README.th.md)
 
 Мод добавляет в [Am I Nima](https://store.steampowered.com/app/3224600/) русский, французский, немецкий, испанский, бразильский португальский, японский, упрощённый китайский, корейский и тайский. Это плагин для BepInEx 5, называется NimaTranslation.
 
