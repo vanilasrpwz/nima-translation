@@ -11,7 +11,6 @@
   },
   "fontProbe": "นี่คือข้อความภาษาไทย",
   "script": "[\\u0E00-\\u0E7F]",
-  "quotes": "“”",
   "autoShrinkMinScale": 0.8,
   "autoShrinkMinScaleAuto": 0.75
 }
