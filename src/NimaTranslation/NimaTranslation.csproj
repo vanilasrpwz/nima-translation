@@ -21,7 +21,7 @@
     <BepInExCore Condition="'$(BepInExCore)' == ''">$(RepoRoot).cache\bepinex\BepInEx\core</BepInExCore>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" PrivateAssets="all" Condition="'$(UnityFromNuGet)' == 'true'" />
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.4" PrivateAssets="all" Condition="'$(UnityFromNuGet)' == 'true'" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <!-- BuildInfo.Version for [BepInPlugin] (must be a plain 1.2.3) -->
