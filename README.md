@@ -2,7 +2,7 @@
 
 English · [Русский](README.ru.md)
 
-A mod that adds Russian, French, German, Spanish, Brazilian Portuguese, Japanese, Simplified Chinese and Korean to [Am I Nima](https://store.steampowered.com/app/3224600/). It's a BepInEx 5 plugin called NimaTranslation.
+A mod that adds Russian, French, German, Spanish, Brazilian Portuguese, Japanese, Simplified Chinese, Korean and Thai to [Am I Nima](https://store.steampowered.com/app/3224600/). It's a BepInEx 5 plugin called NimaTranslation.
 
 Everything you read in the game is translated, including the diary pages and the word search. The game files stay as they are, and your saves still work without the mod. If the game gets an update with new lines, those show up in English until the translation catches up.
 
