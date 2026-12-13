@@ -8,13 +8,9 @@
 
 ## Установка
 
-Последняя сборка — на странице [Releases](../../releases). Поставить можно тремя способами:
+Скачайте `NimaTranslation-<версия>.zip` со страницы [Releases](../../releases) и распакуйте прямо в папку игры, рядом с `Am I Nima.exe` (Steam → Am I Nima → Управление → Просмотреть локальные файлы). Чтобы удалить мод, удалите `BepInEx/plugins/NimaTranslation`.
 
-- Запустить `NimaTranslation-Setup-<версия>.exe`. Он сам находит игру через Steam, лишние языки можно снять галочками. Удаляется через параметры Windows: *Am I Nima — NimaTranslation*.
-- Или распаковать `NimaTranslation-<версия>.zip` куда угодно и запустить `install.cmd`. Удалить — `uninstall.cmd`.
-- Или распаковать архив прямо в папку игры, рядом с `Am I Nima.exe`. Файлы `install.*`, `uninstall.cmd` и `README*.txt` туда класть не нужно.
-
-Если BepInEx 5 уже стоит ради других модов, его никто не трогает — добавляется только `BepInEx/plugins/NimaTranslation`.
+Если BepInEx 5 уже стоит ради других модов, скопируйте из архива только `BepInEx/plugins/NimaTranslation`.
 
 Язык меняется в Settings → Display → Language, на титульном экране или в паузе. Переключается сразу, перезапуск не нужен. Ненужные языки можно просто удалить из `BepInEx/plugins/NimaTranslation/languages/`.
 
@@ -25,23 +21,21 @@
 Нужны Windows, .NET SDK 6 или новее и Python 3. Сама игра не нужна: плагин собирается против stub-сборок из `lib/refs` (сам Unity берётся из NuGet).
 
 ```bat
-build.cmd                  :: zip и установщик в dist\
-build.cmd -NoSetup         :: только zip
+build.cmd                  :: zip в dist\
 build.cmd -Version 1.2.3
 python -X utf8 scripts\check-languages.py
 python -X utf8 scripts\check-ink-vars.py
 ```
 
-`build.cmd` скачивает в `.cache/` BepInEx 5.4.23.6 и Inno Setup 6.7.4 и сверяет их хэши. Собрать против своей копии игры: `dotnet build src\NimaTranslation -p:ManagedDir="<игра>\Am I Nima_Data\Managed"`.
+`build.cmd` скачивает в `.cache/` BepInEx 5.4.23.6 и сверяет его хэш. Собрать против своей копии игры: `dotnet build src\NimaTranslation -p:ManagedDir="<игра>\Am I Nima_Data\Managed"`.
 
-GitHub Actions делает то же самое на каждый push, zip и установщик остаются в артефактах запуска. Тег `v*` создаёт релиз.
+GitHub Actions делает то же самое на каждый push, zip остаётся в артефактах запуска. Тег `v*` создаёт релиз.
 
 Что где лежит:
 
 - `src/NimaTranslation/` — плагин (C#, BepInEx 5, Harmony)
 - `languages/<код>/` — переводы: `language.json`, `strings.json` и картинки дневника
 - `fonts/` — шрифты с лицензиями
-- `installer/` — скрипт Inno Setup, скрипты установки и удаления, readme для архива
 - `scripts/` — сборка, проверки, `update-refs.ps1` и генератор картинок дневника
 - `docs/TECHNICAL.md` — как устроен плагин и как добавить язык; `docs/FORMAT.md` — формат пакетов
 
@@ -49,6 +43,6 @@ GitHub Actions делает то же самое на каждый push, zip и 
 
 ## Лицензии
 
-Код — MIT, см. [LICENSE](LICENSE). Шрифты — SIL Open Font License, файлы лицензий лежат рядом с ними. BepInEx (LGPL-2.1) скачивается при сборке и здесь не хранится. В `lib/refs` лежат stubs сборок игры: только сигнатуры API, без логики игры и ресурсов, нужны лишь для компиляции (см. `lib/refs/README.md`). `installer/isl/ChineseSimplified.isl` — китайский перевод Inno Setup от сообщества.
+Код — MIT, см. [LICENSE](LICENSE). Шрифты — SIL Open Font License, файлы лицензий лежат рядом с ними. BepInEx (LGPL-2.1) скачивается при сборке и здесь не хранится. В `lib/refs` лежат stubs сборок игры: только сигнатуры API, без логики игры и ресурсов, нужны лишь для компиляции (см. `lib/refs/README.md`).
 
 Am I Nima принадлежит HO! Games. Это неофициальный фанатский проект.
