@@ -1,9 +1,7 @@
-﻿# Builds everything into dist/:
-#   NimaTranslation-<ver>.zip        — BepInEx + plugin + all languages + install.cmd (unpack into the game folder or run install.cmd)
-#   NimaTranslation-Setup-<ver>.exe  — Windows installer (Inno Setup), finds the game via Steam
-# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1 [-Version 1.2.3] [-NoSetup] [-SkipBuild]
-# Downloads (pinned by SHA256) into .cache/: BepInEx 5 and Inno Setup (portable). Works the same locally and in GitHub Actions.
-param([string]$Version, [switch]$NoSetup, [switch]$SkipBuild)
+﻿# Builds dist/NimaTranslation-<ver>.zip: BepInEx + plugin + all languages, laid out like the game folder (unpack it there)
+# Usage: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1 [-Version 1.2.3] [-SkipBuild]
+# Downloads BepInEx 5 (pinned by SHA256) into .cache/. Works the same locally and in GitHub Actions.
+param([string]$Version, [switch]$SkipBuild)
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -14,8 +12,6 @@ New-Item -ItemType Directory -Force $cache, $dist | Out-Null
 
 $BepInExUrl = "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip"
 $BepInExSha = "6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755"
-$InnoUrl = "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe"
-$InnoSha = "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c"
 
 function Get-Pinned($url, $sha) {
     $f = Join-Path $cache ([IO.Path]::GetFileName($url))
@@ -29,11 +25,10 @@ function Get-Pinned($url, $sha) {
 }
 
 function Write-Text($from, $to) {
-    # .cmd: UTF-8 without BOM (cmd breaks on BOM); .ps1/.txt: with BOM (Windows PowerShell 5.1 / Notepad); CRLF everywhere
+    # UTF-8 with BOM and CRLF, so Notepad shows it right
     $text = [IO.File]::ReadAllText($from, [Text.Encoding]::UTF8)
     $text = ($text -replace "`r`n", "`n") -replace "`n", "`r`n"
-    $bom = -not $to.EndsWith(".cmd")
-    [IO.File]::WriteAllText($to, $text, (New-Object Text.UTF8Encoding $bom))
+    [IO.File]::WriteAllText($to, $text, (New-Object Text.UTF8Encoding $true))
 }
 
 # ---- version: -Version > tag v1.2.3 (GitHub Actions) > VERSION file (+ "-ci.N" in Actions)
@@ -69,7 +64,7 @@ if (-not $SkipBuild) {
 $dll = Join-Path $out "NimaTranslation.dll"
 if (-not (Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
 
-# ---- stage = exact layout of the game folder (+ installer scripts at the root)
+# ---- stage = exact layout of the game folder
 $stage = Join-Path $cache "stage"
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
@@ -106,13 +101,9 @@ foreach ($l in Get-ChildItem (Join-Path $root "languages") -Directory) {
     }
     $mb = "{0:N2}" -f ((Get-ChildItem $dst -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
     Write-Host ("  {0,-6} {1,-20} {2} MB" -f $l.Name, $meta.name, $mb)
-    $langs += [pscustomobject]@{ Code = $l.Name; Name = $meta.name }
+    $langs += $l.Name
 }
 if (-not $langs) { throw "No languages in languages/" }
-
-foreach ($n in "install.cmd", "uninstall.cmd", "install.ps1", "README.txt", "README_RU.txt") {
-    Write-Text (Join-Path $root "installer\$n") (Join-Path $stage $n)
-}
 
 # ---- zip
 $zipOut = Join-Path $dist "NimaTranslation-$Version.zip"
@@ -121,30 +112,3 @@ Push-Location $stage
 try { tar -a -cf $zipOut . } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { throw "tar failed" }
 Write-Host "Created $zipOut ($("{0:N1}" -f ((Get-Item $zipOut).Length / 1MB)) MB)"
-
-# ---- installer
-if (-not $NoSetup) {
-    $inno = Join-Path $cache "innosetup"
-    $iscc = Join-Path $inno "ISCC.exe"
-    if (-not (Test-Path $iscc)) {
-        $exe = Get-Pinned $InnoUrl $InnoSha
-        $p = Start-Process $exe -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CURRENTUSER", "/PORTABLE=1", "/DIR=`"$inno`"" -Wait -PassThru
-        if ($p.ExitCode -ne 0 -or -not (Test-Path $iscc)) { throw "Inno Setup install failed ($($p.ExitCode))" }
-    }
-    # one component per language (all selected by default)
-    $inc = Join-Path $cache "langs.iss"
-    $lines = @()
-    foreach ($l in $langs) {
-        $id = "lang_" + ($l.Code -replace '[^A-Za-z0-9]', '_')
-        $lines += "Name: `"$id`"; Description: `"$($l.Name) ($($l.Code))`"; Types: full custom"
-    }
-    $lines += "", "[Files]"
-    foreach ($l in $langs) {
-        $id = "lang_" + ($l.Code -replace '[^A-Za-z0-9]', '_')
-        $lines += "Source: `"{#Stage}\BepInEx\plugins\NimaTranslation\languages\$($l.Code)\*`"; DestDir: `"{#PluginDir}\languages\$($l.Code)`"; Components: $id; Flags: ignoreversion recursesubdirs createallsubdirs"
-    }
-    [IO.File]::WriteAllLines($inc, $lines, (New-Object Text.UTF8Encoding $true))
-    & $iscc /Q "/DAppVersion=$Version" "/DNumVersion=$numVersion.0" "/DStage=$stage" "/DLangs=$inc" "/DOutDir=$dist" (Join-Path $root "installer\setup.iss")
-    if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
-    Write-Host "Created $(Join-Path $dist "NimaTranslation-Setup-$Version.exe")"
-}
